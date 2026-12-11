@@ -4,8 +4,15 @@
   margin: 12px auto;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--bg);
+  background-color: var(--bg);
   image-rendering: pixelated;
+  background-image: conic-gradient(
+    var(--panel2) 25%,
+    transparent 0 50%,
+    var(--panel2) 0 75%,
+    transparent 0
+  );
+  background-size: 16px 16px;
 }
 #studio-gallery summary {
   margin-bottom: 12px;
@@ -27,16 +34,6 @@
 }
 #studio-gallery .cluster button {
   min-height: 42px;
-}
-#studio-gallery canvas {
-  background-color: var(--bg);
-  background-image: conic-gradient(
-    var(--panel2) 25%,
-    transparent 0 50%,
-    var(--panel2) 0 75%,
-    transparent 0
-  );
-  background-size: 16px 16px;
 }
 #studio-gallery-count,
 #studio-sprite-info {

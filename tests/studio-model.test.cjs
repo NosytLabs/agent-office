@@ -283,3 +283,36 @@ test("successful Studio pages publish together and preserve independent optional
   assert.equal(loader.timers.size, 0);
   assert.ok(loader.images.every((image) => image.src !== ""));
 });
+
+test("refined Studio prop sprites retain native dimensions and bounded paint", () => {
+  const vm = require("node:vm"),
+    sandbox = {
+      module: { exports: {} },
+      document: {
+        createElement() {
+          const canvas = { pixels: [] };
+          canvas.getContext = () => ({
+            fillRect: (...rect) => canvas.pixels.push(rect),
+          });
+          return canvas;
+        },
+      },
+    };
+  vm.runInNewContext(fs.readFileSync(file, "utf8"), sandbox);
+  const sprites = new Map();
+  sandbox.module.exports.addStudioDetails(sprites);
+  for (const [key, width, height] of [
+    ["succulent", 12, 16],
+    ["planter", 32, 18],
+    ["robot", 18, 28],
+    ["DOOR", 32, 48],
+    ["taskterminal-idle", 24, 34],
+  ]) {
+    const canvas = sprites.get(key);
+    assert.equal(canvas.width, width, key);
+    assert.equal(canvas.height, height, key);
+    assert.ok(canvas.pixels.length > 10, key);
+    for (const [x, y, w, h] of canvas.pixels)
+      assert.ok(x >= 0 && y >= 0 && x + w <= width && y + h <= height, key);
+  }
+});

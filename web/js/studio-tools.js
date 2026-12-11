@@ -10,6 +10,7 @@
     "recordplayer",
     "terrarium",
     "taskterminal-running",
+    "statusbeacon",
     ...PLANTS,
   ];
   const LOOKS = [
@@ -40,6 +41,7 @@
     coatrack: "Coat rack",
     fish_tank: "Fish tank",
     recordplayer: "Record player",
+    statusbeacon: "Attention beacon",
     taskterminal: "Task terminal",
     "taskterminal-running": "Task terminal running",
     "taskterminal-idle": "Task terminal idle",
@@ -115,6 +117,7 @@
     const moving =
       key === "server" ||
       key === "taskterminal-running" ||
+      (key === "statusbeacon" && state.waiting === true) ||
       (["coffee", "cooler", "robot", "terrarium", ...PLANTS].includes(key) &&
         state.reacting) ||
       (key === "recordplayer" && state.music);
@@ -158,6 +161,11 @@
         } else if (kind === "terrarium") {
           pixel("#ffe2a3", 7 + frame * 3, 10 + (frame % 2), 1, 2);
           pixel("#a8d5bb", 15 - frame * 2, 17 - frame);
+        } else if (kind === "statusbeacon") {
+          // Four native-size frames; keep the lens clear for the observed
+          // waiting/disconnected indicator drawn by the base scene.
+          pixel("#d99d5c", 2, 4 + frame);
+          pixel("#f3c17b", 9, 7 - frame);
         } else if (PLANTS.includes(kind)) {
           // Draw droplets inside the existing native cell. The leaves, pot,
           // baseline and collision footprint do not shift between frames.
@@ -322,7 +330,7 @@
       // The static Studio arcade also owns its screen when its loop is missing.
       return (
         (enabled() &&
-          (frames.has(kind + "-anim-0") ||
+          ((kind !== "statusbeacon" && frames.has(kind + "-anim-0")) ||
             (kind === "arcade" && art.sprites.has(kind)) ||
             terminalDetails)) ||
         originalPropDetails?.call(this, kind) ||
@@ -332,18 +340,24 @@
     const originalImage = scene.image,
       originalCharacter = scene.character;
     scene.image = function (key, x, y, w, h) {
+      // The original renderer must not pay for optional Studio animation.
+      if (!enabled()) return originalImage.call(this, key, x, y, w, h);
       const reaction = this.propReaction(key, x, y),
         selected = frameKey(key, {
           lights: this.settings.room_lights,
           time: key === "printer" ? (reaction ?? 0) : this.time,
           paused: this.paused,
           music: this.musicPlaying,
+          waiting:
+            key === "statusbeacon" &&
+            this.observerConnected === true &&
+            this.agents.some((agent) => agent.status === "waiting"),
           reacting:
             reaction !== null ||
             (key === "robot" && this.cosmetics.includes("robot_wave")) ||
             (key === "terrarium" && this.cosmetics.includes("terrarium_glow")),
         });
-      const image = enabled() && frames.get(selected);
+      const image = frames.get(selected);
       if (!image) return originalImage.call(this, key, x, y, w, h);
       this.ctx.drawImage(image, ...fitRect(image, x, y, w, h));
       return true;

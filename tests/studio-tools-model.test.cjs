@@ -233,3 +233,38 @@ test("character life families expose native source order and retain static fallb
     "person-0-type",
   ]);
 });
+
+test("attention beacon frames require a connected waiting observation", () => {
+  const tools = require("../web/js/studio-tools.js");
+  assert.equal(tools.frameKey("statusbeacon", { time: 0.75 }), "statusbeacon");
+  assert.equal(
+    tools.frameKey("statusbeacon", { time: 0.75, waiting: true }),
+    "statusbeacon-anim-3",
+  );
+  assert.equal(
+    tools.frameKey("statusbeacon", { time: 0.75, waiting: true, paused: true }),
+    "statusbeacon-anim-0",
+  );
+  const source = { width: 12, height: 28 };
+  const doc = {
+    createElement() {
+      const pixels = [];
+      return {
+        pixels,
+        getContext: () => ({
+          drawImage() {},
+          fillRect: (...args) => pixels.push(args),
+        }),
+      };
+    },
+  };
+  const frames = tools.makeFrames(new Map([["statusbeacon", source]]), doc);
+  assert.equal(frames.size, 4);
+  assert.equal(
+    new Set([...frames.values()].map((c) => JSON.stringify(c.pixels))).size,
+    4,
+  );
+  assert.ok(
+    [...frames.values()].every((c) => c.width === 12 && c.height === 28),
+  );
+});
