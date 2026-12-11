@@ -340,6 +340,8 @@
     const originalImage = scene.image,
       originalCharacter = scene.character;
     scene.image = function (key, x, y, w, h) {
+      // The original renderer must not pay for optional Studio animation.
+      if (!enabled()) return originalImage.call(this, key, x, y, w, h);
       const reaction = this.propReaction(key, x, y),
         selected = frameKey(key, {
           lights: this.settings.room_lights,
@@ -355,7 +357,7 @@
             (key === "robot" && this.cosmetics.includes("robot_wave")) ||
             (key === "terrarium" && this.cosmetics.includes("terrarium_glow")),
         });
-      const image = enabled() && frames.get(selected);
+      const image = frames.get(selected);
       if (!image) return originalImage.call(this, key, x, y, w, h);
       this.ctx.drawImage(image, ...fitRect(image, x, y, w, h));
       return true;

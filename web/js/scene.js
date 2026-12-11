@@ -883,15 +883,20 @@ class OfficeScene {
     r(0, 0, w, h, t.trim);
     r(3, 3, w - 6, h - 6, t.floor);
     const surfaces = this.roomSurfaces;
-    if (surfaces?.floor && surfaces?.wall) {
-      if (this.surfacePatternSource !== surfaces) {
-        this.surfacePatternSource = surfaces;
-        this.surfacePatterns = {
-          floor: this.ctx.createPattern(surfaces.floor, "repeat"),
-          wall: this.ctx.createPattern(surfaces.wall, "repeat"),
-        };
-      }
-      r(4, 28, w - 8, h - 34, this.surfacePatterns.floor);
+    if (this.surfacePatternSource !== surfaces) {
+      this.surfacePatternSource = surfaces;
+      this.surfacePatterns =
+        surfaces?.floor && surfaces?.wall
+          ? {
+              floor: this.ctx.createPattern(surfaces.floor, "repeat"),
+              wall: this.ctx.createPattern(surfaces.wall, "repeat"),
+            }
+          : null;
+    }
+    const patterns = this.surfacePatterns;
+    const usePatterns = patterns?.floor && patterns?.wall;
+    if (usePatterns) {
+      r(4, 28, w - 8, h - 34, patterns.floor);
     }
     // Original themes remain available when optional surfaces are unavailable.
     else
@@ -906,9 +911,7 @@ class OfficeScene {
       3,
       w - 6,
       23,
-      surfaces?.wall && this.surfacePatterns
-        ? this.surfacePatterns.wall
-        : t.wall,
+      usePatterns ? patterns.wall : t.wall,
     );
     r(3, 24, w - 6, 3, t.trim);
     r(3, 27, w - 6, 2, "#15182430");
