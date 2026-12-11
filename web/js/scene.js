@@ -599,12 +599,22 @@ class OfficeScene {
     g.fillStyle = color;
     g.font = size + "px ui-monospace,monospace";
     g.textAlign = align;
-    if (Number.isFinite(maxWidth)) {
+    if (Number.isFinite(maxWidth) && g.measureText(text).width > maxWidth) {
+      if (g.measureText("…").width > maxWidth) return;
       const letters = Array.from(String(text));
-      while (letters.length && g.measureText(text).width > maxWidth) {
-        letters.pop();
-        text = letters.join("") + "…";
+      let low = 0,
+        high = letters.length - 1;
+      // The scene uses a monospace font. Search prefix lengths rather than
+      // measuring every shorter string on each animation frame.
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        if (
+          g.measureText(letters.slice(0, mid).join("") + "…").width <= maxWidth
+        )
+          low = mid;
+        else high = mid - 1;
       }
+      text = letters.slice(0, low).join("") + "…";
     }
     g.fillText(text, x, y);
   }
@@ -639,13 +649,17 @@ class OfficeScene {
     const runner = this.taskRunner;
     if (!runner?.enabled) return null;
     if (!runner.connected) return "disconnected";
-    const stillLive = (run) => run.status === "running";
-    if (runner.runs.some(stillLive)) return "running";
-    const latest = runner.runs
-      .filter((run) => !stillLive(run))
-      .sort(
-        (a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0),
-      )[0];
+    // Running work wins; otherwise retain the newest run in one pass.
+    // This method is also called by the canvas while painting room props.
+    let latest = null;
+    for (const run of runner.runs) {
+      if (run.status === "running") return "running";
+      if (
+        !latest ||
+        (Number(run.created_at) || 0) > (Number(latest.created_at) || 0)
+      )
+        latest = run;
+    }
     // A successful exit gets the steady check state. This records process
     // exit only and does not claim that the resulting work was verified.
     if (latest?.status === "succeeded") return "finished";

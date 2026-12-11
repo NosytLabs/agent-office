@@ -887,3 +887,39 @@ test("walking spends its elapsed travel across waypoints without corner stalls o
     assert.ok(Math.abs(character.distance - 70) < 0.000001);
   }
 });
+
+test("long canvas labels use bounded measurements and never overflow tiny widths", () => {
+  const scene = Object.create(model.Scene.prototype),
+    drawn = [];
+  let measurements = 0;
+  scene.ctx = {
+    measureText(value) {
+      measurements++;
+      return { width: Array.from(value).length * 2 };
+    },
+    fillText: (value) => drawn.push(value),
+  };
+  scene.text("🌱".repeat(1024), 0, 0, "#fff", 4, "center", 10);
+  assert.deepEqual(drawn, ["🌱🌱🌱🌱…"]);
+  assert.ok(measurements < 20);
+  scene.text("Office", 0, 0, "#fff", 4, "center", 1);
+  assert.equal(drawn.length, 1);
+});
+
+test("terminal state prioritizes live runs and keeps stable newest-run ties", () => {
+  const scene = Object.create(model.Scene.prototype);
+  scene.taskRunner = {
+    enabled: true,
+    connected: true,
+    runs: [
+      { status: "failed", created_at: 5 },
+      { status: "succeeded", created_at: 5 },
+      { status: "succeeded", created_at: 1 },
+    ],
+  };
+  assert.equal(scene.taskTerminalState(), "failed");
+  scene.taskRunner.runs.push({ status: "running", created_at: 0 });
+  assert.equal(scene.taskTerminalState(), "running");
+  scene.taskRunner.connected = false;
+  assert.equal(scene.taskTerminalState(), "disconnected");
+});
