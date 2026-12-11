@@ -906,13 +906,7 @@ class OfficeScene {
         for (let x = (Math.round(y / 7) % 2) * 18 + 4; x < w - 4; x += 36)
           r(x, y, 1, 6, t.seam);
       }
-    r(
-      3,
-      3,
-      w - 6,
-      23,
-      usePatterns ? patterns.wall : t.wall,
-    );
+    r(3, 3, w - 6, 23, usePatterns ? patterns.wall : t.wall);
     r(3, 24, w - 6, 3, t.trim);
     r(3, 27, w - 6, 2, "#15182430");
     this.image("DOOR", 12, 5, 14, 23);

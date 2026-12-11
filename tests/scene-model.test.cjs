@@ -923,3 +923,30 @@ test("terminal state prioritizes live runs and keeps stable newest-run ties", ()
   scene.taskRunner.connected = false;
   assert.equal(scene.taskTerminalState(), "disconnected");
 });
+
+test("room artwork falls back as a pair when a surface disappears", () => {
+  const scene = Object.create(model.Scene.prototype),
+    painted = [];
+  Object.assign(scene, {
+    settings: { decorations: false },
+    propHits: [],
+    ctx: {
+      createPattern: (source) => source,
+      measureText: () => ({ width: 12 }),
+    },
+    rect: (...args) => painted.push(args[4]),
+    image() {},
+    text() {},
+    drawPets() {},
+  });
+  scene.roomSurfaces = { floor: "oak-floor", wall: "oak-wall" };
+  scene.room({ w: 320, h: 240 });
+  assert.ok(painted.includes("oak-floor"));
+  assert.ok(painted.includes("oak-wall"));
+  painted.length = 0;
+  scene.roomSurfaces = { wall: "slate-wall" };
+  scene.room({ w: 320, h: 240 });
+  assert.ok(!painted.includes("oak-wall"));
+  assert.ok(!painted.includes("slate-wall"));
+  assert.equal(scene.surfacePatterns, null);
+});

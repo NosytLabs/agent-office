@@ -161,4 +161,7 @@ real local observer servers; no agent CLIs are authenticated or launched.
 Existing notices: [asset attribution](../web/assets/ATTRIBUTION.md).
 Atlas inventory: [studio assets](../web/assets/sprites/studio/README.md).
 
-The refined native Studio furniture uses shared amber, copper and mint accents for the plants, robot, door and task terminal. The attention beacon has four exportable animation frames, with motion shown only for connected waiting observations. Original artwork remains unchanged.
+The refined native Studio furniture uses shared amber, copper and mint accents
+for the plants, robot, door and task terminal. The attention beacon has four
+exportable animation frames, with motion shown only for connected waiting
+observations. Original artwork remains unchanged.
