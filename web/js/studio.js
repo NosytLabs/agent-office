@@ -399,6 +399,9 @@
     const leaf = "#356b50",
       light = "#75a765",
       stem = "#294b40";
+    const amber = "#e4bc82",
+      copper = "#a66c50",
+      mint = "#a2d1a0";
     function make(key, width, height, rectangles) {
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -420,6 +423,10 @@
       [leaf, 4, 1, 4, 4],
       [light, 5, 1, 2, 3],
       [stem, 1, 7, 3, 2],
+      [mint, 5, 2, 1, 2],
+      [mint, 3, 5, 1, 1],
+      [amber, 3, 10, 6, 1],
+      [copper, 4, 14, 5, 1],
     ]);
     make("planter", 32, 18, [
       [ink, 0, 9, 32, 8],
@@ -437,6 +444,13 @@
       [stem, 25, 3, 2, 7],
       [leaf, 22, 4, 9, 4],
       [light, 23, 3, 4, 3],
+      [mint, 4, 4, 2, 1],
+      [mint, 15, 1, 2, 2],
+      [mint, 24, 4, 2, 1],
+      [copper, 2, 15, 28, 1],
+      [amber, 5, 12, 1, 3],
+      [amber, 15, 12, 1, 3],
+      [amber, 25, 12, 1, 3],
     ]);
     make("robot", 18, 28, [
       [ink, 7, 1, 4, 5],
@@ -457,6 +471,12 @@
       [cream, 15, 18, 2, 3],
       [ink, 3, 25, 5, 3],
       [ink, 10, 25, 5, 3],
+      [edge, 4, 15, 10, 1],
+      [amber, 8, 1, 2, 1],
+      [mint, 8, 19, 2, 1],
+      [edge, 4, 26, 3, 1],
+      [edge, 11, 26, 3, 1],
+      [cream, 4, 7, 1, 2],
     ]);
     make("statusbeacon", 12, 28, [
       [ink, 1, 23, 10, 5],
@@ -484,6 +504,12 @@
       ["#aacbc9", 12, 15, 3, 9],
       [cream, 22, 33, 2, 5],
       [ink, 5, 45, 23, 3],
+      [amber, 7, 10, 1, 31],
+      [copper, 10, 31, 10, 11],
+      ["#b2794c", 11, 32, 8, 9],
+      ["#d59b60", 11, 32, 8, 1],
+      [amber, 22, 33, 2, 1],
+      ["#d6e3d9", 14, 16, 1, 4],
     ]);
     const terminal = [
       [ink, 2, 2, 20, 30],
@@ -496,6 +522,10 @@
       [ink, 5, 26, 14, 4],
       [edge, 6, 27, 12, 1],
       [ink, 1, 31, 22, 3],
+      [edge, 3, 32, 18, 1],
+      [amber, 5, 23, 2, 1],
+      [cream, 18, 23, 2, 1],
+      [edge, 19, 27, 1, 2],
     ];
     const states = ["idle", "running", "finished", "failed", "disconnected"];
     for (const state of states) {
